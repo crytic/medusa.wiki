@@ -1,5 +1,6 @@
-The project configuration will dictate the compilation and fuzzing parameters for `medusa`. The fuzzing parameters are determined by the **fuzzing configuration** and the compilation parameters are determined by the **compilation configuration**. Thus, a _project_ configuration is a combination of both the fuzzing and compilation configuration. 
+The project configuration will dictate the compilation and fuzzing parameters for `medusa`. The fuzzing parameters are determined by the **fuzzing configuration** and the compilation parameters are determined by the **compilation configuration**. Thus, a _project_ configuration is a combination of both the fuzzing and compilation configuration.
 
+> **Note**: Here is an [example of a project configuration file](./Example-Project-Configuration-File.md)
 ## Fuzzing Configuration
 The fuzzing configuration defines the parameters for the fuzzing campaign:
 - `workers`
