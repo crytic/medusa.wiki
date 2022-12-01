@@ -90,7 +90,8 @@ The compilation configuration defines the parameters to use while compiling a ta
 
 > **Note**: The `target` parameter in each `platformConfig` below must be _relative_ paths from the directory containing `medusa`'s project configuration file.
 
-### `platformConfig` for `crytic-compile`
+### `platformConfig` for each platform
+#### `crytic-compile`
 - `target`
     - **Type**: String
     - **Description**: Refers to the target that is being compiled. The target can be a single `.sol` file or a whole project (e.g. `hardhat` / `foundry` project).
@@ -105,12 +106,12 @@ The compilation configuration defines the parameters to use while compiling a ta
     - **Description**: Refers to any additional args that one may want to provide to `crytic-compile`.
     > 🚩 The `--export-format` and `--export-dir` are already used during compilation with `crytic-compile`. Re-using these flags in `args` will cause the compilation to fail.
 
-### `platformConfig` for `solc`
+#### `solc`
 - `target`
     - **Type**: String
     - **Description**: Refers to the target that is being compiled. The target must be a single `.sol` file.
 
-### `platformConfig` for `truffle`
+#### `truffle`
 - `target`
     - **Type**: String
     - **Description**: Refers to the target that is being compiled with `truffle`.
