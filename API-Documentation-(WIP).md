@@ -84,8 +84,8 @@ After you have created a `ProjectConfig`, you can create a new `Fuzzer` with it,
 		return err
 	}
 
-    // Start it.
-    err = fuzzer.Start()
+	// Start the fuzzer
+	err = fuzzer.Start()
 	if err != nil {
 		return err
 	}
@@ -171,11 +171,11 @@ In the end, using it would look something like this:
 		return err
 	}
 
-    // Attach our custom test case provider
-    attachAssertionTestCaseProvider(fuzzer)
+	// Attach our custom test case provider
+	attachAssertionTestCaseProvider(fuzzer)
 
-    // Start the fuzzer
-    err = fuzzer.Start()
+	// Start the fuzzer
+	err = fuzzer.Start()
 	if err != nil {
 		return err
 	}
