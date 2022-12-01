@@ -45,11 +45,11 @@ The fuzzing configuration defines the parameters for the fuzzing campaign:
 - `blockGasLimit`
     - **Type**: Unsigned Integer
     - **Description**: Defines the maximum amount of gas a block's transactions can use in total (thus defining max transactions per block). 
-    - 🚩 It is advised not to change this naively, as a minimum must be set for the chain to operate.
+    > 🚩 It is advised not to change this naively, as a minimum must be set for the chain to operate.
 - `transactionGasLimit`
     - **Type**: Unsigned Integer
     - **Description**: Defines the amount of gas sent with each fuzzer-generated transaction.
-    - 🚩 It is advised not to change this naively, as a minimum must be set for the chain to operate.
+    > 🚩 It is advised not to change this naively, as a minimum must be set for the chain to operate.
 - `testing`
     - **Type**: Struct
     - **Description**: This struct will define the configuration for the various test-case providers that can be used with the fuzzer.
