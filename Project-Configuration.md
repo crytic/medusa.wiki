@@ -43,6 +43,9 @@ The fuzzing configuration defines the parameters for the fuzzing campaign:
     - **Type**: Address (e.g `0x10000`)
     - **Description**: The address used to deploy contracts on startup, represented as a hex string.
     > 🚩 Changing this address may render entries in the corpus invalid. It is recommended to clear your corpus when doing so.
+- `constructorArgs`
+   - **Type**: List of strings
+   - **Description**: Constructor arguments for contracts deployment.
 - `senderAddresses`
     - **Type**: [Address] (e.g `[0x10000, 0x20000, 0x30000]`)
     - **Description**: Defines the account addresses used to send function calls to deployed contracts in the fuzzing campaign.
@@ -65,6 +68,8 @@ The fuzzing configuration defines the parameters for the fuzzing campaign:
     - **Type**: Struct
     - **Description**: This struct will define the configuration for the various test-case providers that can be used with the fuzzer.
     - **Components**:
+        - `testAllContracts` whether all contracts should be tested (including dynamically deployed ones), rather than just the contracts specified in the project configuration's deployment order.
+        - `traceAll`: whether a trace should be attached to each element of a finalized shrunken call sequence, e.g. when a call sequence triggers a test failure. Test providers may attach execution traces by default, even if this option is not enabled.
         - `stopOnFailedTest`
             - **Type**: Boolean
             - **Description**: Whether the fuzzer should exit after detecting the first failed test or continue fuzzing to find other results.
