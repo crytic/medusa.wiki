@@ -37,11 +37,11 @@ The fuzzing configuration defines the parameters for the fuzzing campaign:
     - **Description**: The file path where the corpus should be saved. The corpus collects artifacts during a fuzzing campaign that help drive fuzzer features (e.g. a call sequence that increases code coverage is stored in the corpus. This sequence can then be re-used / mutated by the fuzzer).
 - `deploymentOrder`
     - **Type**: [String] (e.g. `["FirstContract", "SecondContract", "ThirdContract"]`)
-    - **Description**: Refers to the order in which the compiled contracts (contracts resulting from compilation, as specified by the `compilation configuration`(ADD LINK)) should be deployed to the fuzzer on startup. **At least one contract name must be specified here.**
+    - **Description**: A list of contract names that indicates the order in which the compiled contracts (contracts resulting from compilation) should be deployed to the fuzzer on startup. **If there are more than one contract in the target, at least one contract name must be specified here.**
     > 🚩 Changing this order may render entries in the corpus invalid. It is recommended to clear your corpus when doing so.
 - `deployerAddress`
     - **Type**: Address (e.g `0x10000`)
-    - **Description**: Defines the account address used to deploy contracts on startup, represented as a hex string.
+    - **Description**: The address used to deploy contracts on startup, represented as a hex string.
     > 🚩 Changing this address may render entries in the corpus invalid. It is recommended to clear your corpus when doing so.
 - `senderAddresses`
     - **Type**: [Address] (e.g `[0x10000, 0x20000, 0x30000]`)
@@ -52,10 +52,10 @@ The fuzzing configuration defines the parameters for the fuzzing campaign:
     - **Description**: Defines the maximum block number jump the fuzzer should make between test transactions. The fuzzer will use this value to make the next block's block number between `[1, blockNumberDelayMax]` more than that of the previous block.
 - `blockTimestampDelayMax`
     - **Type**: Unsigned Integer
-    - **Description**: Defines the maximum block timestamp jump the fuzzer should make between test transactions. The fuzzer will use this value to make the next block's timestamp between `[1, blockTimestampDelayMax]` more than that of the previous block.
+    - **Description**: The number of the maximum block timestamp jump the fuzzer should make between test transactions. The fuzzer will use this value to make the next block's timestamp between `[1, blockTimestampDelayMax]` more than that of the previous block.
 - `blockGasLimit`
     - **Type**: Unsigned Integer
-    - **Description**: Defines the maximum amount of gas a block's transactions can use in total (thus defining max transactions per block). 
+    - **Description**: The number of the maximum amount of gas a block's transactions can use in total (thus defining max transactions per block). 
     > 🚩 It is advised not to change this naively, as a minimum must be set for the chain to operate.
 - `transactionGasLimit`
     - **Type**: Unsigned Integer
@@ -67,7 +67,7 @@ The fuzzing configuration defines the parameters for the fuzzing campaign:
     - **Components**:
         - `stopOnFailedTest`
             - **Type**: Boolean
-            - **Description**: Defines whether the fuzzer should exit after detecting the first failed test or continue fuzzing to find other results.
+            - **Description**: Whether the fuzzer should exit after detecting the first failed test or continue fuzzing to find other results.
         - `assertionTesting`
             - **Type**: Struct
             - **Description**: This struct describes the configuration for assertion-based testing.
@@ -77,7 +77,7 @@ The fuzzing configuration defines the parameters for the fuzzing campaign:
                     - **Description**: Enable or disable assertion-based testing
                 - `testViewMethods`
                     - **Type**: Boolean
-                    - **Description**: Describes whether `pure` / `view` functions should be tested for assertion failures.
+                    - **Description**: Whether `pure` / `view` functions should be tested for assertion failures.
         - `propertyTesting`
             - **Type**: Struct
             - **Description**: This struct describes the configuration for property-based testing.
@@ -87,7 +87,7 @@ The fuzzing configuration defines the parameters for the fuzzing campaign:
                     - **Description**: Enable or disable property-based testing.
                 - `testPrefixes`
                     - **Type**: [String]
-                    - **Description**: Defines the list of prefixes that the fuzzer will use to determine whether a given function is a property test or not. For example, if `fuzz_` is a test prefix, then any function name in the form `fuzz_*` may be a property test. 
+                    - **Description**: The list of prefixes that the fuzzer will use to determine whether a given function is a property test or not. For example, if `fuzz_` is a test prefix, then any function name in the form `fuzz_*` may be a property test. 
                     > **Note**: If you are moving over from Echidna, you can add `echidna_` as a test prefix to quickly port over the property tests from it.
 
 ## Compilation Configuration
