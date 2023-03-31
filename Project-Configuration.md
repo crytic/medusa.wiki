@@ -1,32 +1,42 @@
 The project configuration will dictate the compilation and fuzzing parameters for `medusa`. The fuzzing parameters are determined by the **fuzzing configuration** and the compilation parameters are determined by the **compilation configuration**. Thus, a _project_ configuration is a combination of both the fuzzing and compilation configuration.
 
-> **Note**: Here is an [example of a project configuration file](./Example-Project-Configuration-File.md)
+The medusa configuration is defined by a json file with the following sections:
+
+* `fuzzing`
+  + `testing`
+     - `assertionTesting`
+     - `propertyTesting`
+  + `chainConfig`
+* `compilation`
+
+Use `medusa init` to generate a medusa.json with the default config for each option. 
+
 ## Fuzzing Configuration
 The fuzzing configuration defines the parameters for the fuzzing campaign:
 - `workers`
     - **Type**: Integer
-    - **Description**: Defines the number of worker threads to parallelize fuzzing operations on.
+    - **Description**: the number of worker threads to parallelize fuzzing operations on.
 - `workerResetLimit`
     - **Type**: Integer
-    - **Description**: Defines how many call sequences a worker should process on its underlying chain before being fully reset, freeing memory. After resetting, the worker will be re-created and continue processing of call sequences.
+    - **Description**: the number of call sequences a worker should process on its underlying chain before being fully reset, freeing memory. After resetting, the worker will be re-created and continue processing of call sequences.
     > 🚩 This setting, along with `workers` influence the speed and memory consumption of the fuzzer. Setting this value higher will result in greater memory consumption per worker. Setting it too high will result in the in-memory chain's database growing to a size that is slower to process. Setting it too low may result in frequent worker resets that are computationally expensive for complex contract deployments that need to be replayed during worker reconstruction.
 - `timeout`
     - **Type**: Integer
-    - **Description**: Refers to the number of seconds before the fuzzing campaign should be terminated. If a zero value is provided, the timeout will not be enforced. The timeout begins counting after compilation succeeds and the fuzzing campaign has started.
+    - **Description**: the number of seconds before the fuzzing campaign should be terminated. If a zero value is provided, the timeout will not be enforced. The timeout begins counting after compilation succeeds and the fuzzing campaign has started.
 - `testLimit`
     - **Type**: Unsigned Integer
-    - **Description**: Refers to a threshold of the number of function calls to make before the fuzzing campaign should be terminated. If a zero value is provided, no call limit will be enforced.
+    - **Description**: the number of function calls to make before the fuzzing campaign should be terminated. If a zero value is provided, no call limit will be enforced.
 - `callSequenceLength`
     - **Type**: Integer
-    - **Description**: Defines the maximum number of function calls to generate in a single call sequence in the attempt to violate properties. After every `callSequenceLength` function calls, the blockchain is reset for the next sequence of transactions.
+    - **Description**: The maximum number of function calls to generate in a single call sequence in the attempt to violate properties. After every `callSequenceLength` function calls, the blockchain is reset for the next sequence of transactions.
 - `coverageEnabled`
     - **Type**: Boolean
-    - **Description**: Refers to whether coverage-increasing call sequences should be saved in the corpus for the fuzzer to mutate / re-use. This aims to help achieve greater coverage across contracts when testing.
+    - **Description**: Whether coverage-increasing call sequences should be saved in the corpus for the fuzzer to mutate / re-use. This aims to help achieve greater coverage across contracts when testing.
 - `corpusDirectory`
     - **Type**: String
-    - **Description**: Refers to the path where the corpus should be saved. The corpus collects artifacts during a fuzzing campaign that help drive fuzzer features (e.g. a call sequence that increases code coverage is stored in the corpus. This sequence can then be re-used / mutated by the fuzzer).
+    - **Description**: The file path where the corpus should be saved. The corpus collects artifacts during a fuzzing campaign that help drive fuzzer features (e.g. a call sequence that increases code coverage is stored in the corpus. This sequence can then be re-used / mutated by the fuzzer).
 - `deploymentOrder`
-    - **Type**: [String] (e.g. `[FirstContract, SecondContract, ThirdContract]`)
+    - **Type**: [String] (e.g. `["FirstContract", "SecondContract", "ThirdContract"]`)
     - **Description**: Refers to the order in which the compiled contracts (contracts resulting from compilation, as specified by the `compilation configuration`(ADD LINK)) should be deployed to the fuzzer on startup. **At least one contract name must be specified here.**
     > 🚩 Changing this order may render entries in the corpus invalid. It is recommended to clear your corpus when doing so.
 - `deployerAddress`
