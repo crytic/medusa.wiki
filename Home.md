@@ -1,4 +1,4 @@
-Welcome to our wiki!
+Welcome to our `medusa`'s wiki! 
 
 ## Frequently asked questions
 
