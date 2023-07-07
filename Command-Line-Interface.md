@@ -52,9 +52,14 @@ This results in four different ways to run `medusa`:
 2. zsh
 3. Powershell
 
-To retrieve the autocompletion script, run the following command
+To understand how to run the autocompletion script for a given shell, run the following command
 ```bash
-medusa autocompletion <shell>
+medusa completion --help
+```
+
+Once you know how to run the autocompletion script, retrieve the script for that given shell using the following command.
+```bash
+medusa completion <shell>
 ```
 
 
