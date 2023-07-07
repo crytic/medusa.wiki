@@ -1,6 +1,7 @@
-`medusa` can run parallelized fuzz testing of smart contracts through its Command Line Interface (CLI). The CLI supports two main commands and each command has a variety of flags:
+`medusa` can run parallelized fuzz testing of smart contracts through its Command Line Interface (CLI). The CLI supports three main commands and each command has a variety of flags:
 1. `medusa init [platform]` will initialize `medusa`'s project configuration file
 2. `medusa fuzz` will begin the fuzzing campaign.
+3. `medusa completion <shell>` will provide an autocompletion script for a given shell
 
 Let's look at each command.
 
@@ -30,6 +31,8 @@ To run a fuzzing campaign, invoke `medusa fuzz`. The `fuzz` command supports a v
 - `medusa fuzz --senders "0x10000,0x20000,0x30000"`: Will set the `senderAdddresses` to `[0x10000, 0x20000, 0x30000]`
 - `medusa fuzz --deployer "0x10000"`: Will set the `deployerAddress` to `0x10000`
 - `medusa fuzz --assertion-mode`: Will set `assertionTesting.enabled` to `true`
+- `medusa fuzz --optimization-mode`: Will set `optimizationTesting.enabled` to `true`
+- `medusa fuzz --trace-all`: Will set `traceAll` to `true`
 
 Note that the `fuzz` command will use both the project configuration file in addition to any flags to determine the _final_ project configuration. Thus, it uses both of them in tandem. 
 
@@ -42,5 +45,16 @@ This results in four different ways to run `medusa`:
     > 🚩 If `myConfig.json` is not found, `medusa` will throw an error
 4. `medusa fuzz --config myConfig.json --workers 20 --test-limit 50000`: Run `medusa` using the configuration in `myConfig.json` and override the `workers` and `testLimit` parameters.
     > 🚩 If `myConfig.json` is not found, `medusa` will throw an error
+
+## Autocompletion
+`medusa` also provides the ability to generate autocompletion scripts for a given shell. Once the autocompletion script is ran for a given shell, `medusa`'s commands and flags can now be tab-autocompleted. The following shells are supported:
+1. bash
+2. zsh
+3. Powershell
+
+To retrieve the autocompletion script, run the following command
+```bash
+medusa autocompletion <shell>
+```
 
 
