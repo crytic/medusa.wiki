@@ -1,6 +1,9 @@
-`medusa`, like echidna, supports both [assertion-mode](https://github.com/crytic/building-secure-contracts/blob/master/program-analysis/echidna/assertion-checking.md) and [property-mode](https://github.com/crytic/building-secure-contracts/blob/master/program-analysis/echidna/how-to-test-a-property.md) testing. 
+`medusa`, like Echidna, supports the following testing modes:
+1. [Property Mode](https://secure-contracts.com/program-analysis/echidna/introduction/how-to-test-a-property.html) 
+2. [Assertion Mode](https://secure-contracts.com/program-analysis/echidna/basic/assertion-checking.html)
+3. [Optimization Mode](https://secure-contracts.com/program-analysis/echidna/advanced/optimization_mode.html)
 
-We will now talk about each mode.
+For more advanced information and documentation on how the various modes work and their pros/cons, check out [secure-contracts.com](https://secure-contracts.com/program-analysis/echidna/index.html)
 
 ## Writing property tests
 Property tests are represented as functions within a Solidity contract whose names are prefixed with a prefix specified by the `testPrefixes` configuration option (`fuzz_` is the default test prefix). Additionally, they must take no arguments and return a `bool` indicating if the test succeeded.
@@ -17,15 +20,13 @@ contract TestXY {
         y = value + 9;
     }
 
-    function fuzz_never_specific_values() public view returns (bool) {
+    function fuzz_never_specific_values() public returns (bool) {
         // ASSERTION: x should never be 10 at the same time y is 80
         return !(x == 10 && y == 80);
     }
 }
 ```
 `medusa` deploys your contract containing property tests and generates a sequence of calls to execute against all publicly accessible methods. After each function call, it calls upon your property tests to ensure they return a `true` (success) status.
-
-> **Note**: `medusa` only deploys smart contracts which do not take arguments in their constructor. If you wish to test a contract which takes arguments, create a contract which inherits from it and satisfies the constructor arguments.
 
 ### Testing in property-mode
 To begin a fuzzing campaign in property-mode, you can run `medusa fuzz` or `medusa fuzz --config [config_path]`.
@@ -34,7 +35,7 @@ To begin a fuzzing campaign in property-mode, you can run `medusa fuzz` or `medu
 Invoking this fuzzing campaign, `medusa` will:
 - Compile the given targets
 - Start the configured number of worker threads, each with their own local Ethereum test chain.
-- Deploy all contracts which contain no constructor arguments to each worker's test chain.
+- Deploy all contracts to each worker's test chain.
 - Begin to generate and send call sequences to update contract state.
 - Check property tests all succeed after each call executed.
 
@@ -47,7 +48,9 @@ Test "TestXY.fuzz_never_specific_values()" failed after the following call seque
 ```
 
 ## Writing assertion tests
-Although both property-mode and assertion-mode try to validate / invalidate invariants of the system, they do so in different ways. In property-mode, `medusa` will look for functions with a specific test prefix (e.g. `fuzz_`) and test those. In assertion-mode, `medusa` will try to break `assert` statements in any  _state-changing function_ in the target system. In fact, you can also enable `medusa` to break assertions in `pure`/`view` functions as well (see the [Project Configuration](./Project-Configuration.md#fuzzing-configuration) wiki page). 
+Although both property-mode and assertion-mode try to validate / invalidate invariants of the system, they do so in different ways. In property-mode, `medusa` will look for functions with a specific test prefix (e.g. `fuzz_`) and test those. In assertion-mode, `medusa` will test to see if a given call sequence can cause the Ethereum Virtual Machine (EVM) to "panic". The EVM has a variety of panic codes for different scenarios. For example, there is a unique panic code when an `assert(x)` statement returns `false` or when a division by zero is encountered. In assertion mode, which panics should or should not be treated as "failing test cases" can be toggled by updating the [Project Configuration](./Project-Configuration.md#fuzzing-configuration). By default, only `FailOnAssertion` is enabled. Check out the [Example Project Configuration File](https://github.com/crytic/medusa/wiki/Example-Project-Configuration-File) for a visualization of the various panic codes that can be enabled. An explanation of the various panic codes can be found in the [Solidity documentation](https://docs.soliditylang.org/en/latest/control-structures.html#panic-via-assert-and-error-via-require).
+
+Please note that the behavior of assertion mode is different between `medusa` and Echidna. Echidna will only test for `assert(x)` statements while `medusa` provides additional flexibility.
 
 ```solidity
 contract TestContract {
@@ -72,7 +75,7 @@ To begin a fuzzing campaign in assertion-mode, you can run `medusa fuzz --assert
 Invoking this fuzzing campaign, `medusa` will:
 - Compile the given targets
 - Start the configured number of worker threads, each with their own local Ethereum test chain.
-- Deploy all contracts which contain no constructor arguments to each worker's test chain.
+- Deploy all contracts to each worker's test chain.
 - Begin to generate and send call sequences to update contract state.
 - Check to see if there any failing assertions after each call executed.
 
@@ -84,11 +87,58 @@ Test for method "TestContract.setX(uint256)" failed after the following call seq
 1) TestContract.setX([102552480437485684723695021980667056378352338398148431990087576385563741034353]) (block=2, time=4, gas=12500000, gasprice=1, value=0, sender=0x1111111111111111111111111111111111111111)
 ```
 
-## Testing with both modes
-Note that we can run both assertion-mode and property-mode together at the same time! In fact, `medusa fuzz --assertion-mode` will run both modes at the same time, since property-mode is enabled by default. Please review the [Project Configuration](./Project-Configuration.md) wiki page and the [Project Configuration Example](/Example-Project-Configuration-File.md) for more information.
+## Writing optimization tests
+Optimization mode's goal is not to validate/invalidate properties but instead to maximize the return value of a function. Similar to property mode, these functions must be prefixed with a prefix specified by the `testPrefixes` configuration option (`optimize_` is the default test prefix). Additionally, they must take no arguments and return an `int256`. A good use case for optimization mode is to try to quantify the impact of a bug (e.g. a rounding error).  
 
 ```solidity
 contract TestContract {
+  int256 input;
+
+  function set(int256 _input) public {
+    input = _input;
+  }
+
+  function optimize_opt_linear() public view returns (int256) {
+    if (input > -4242)
+      return -input;
+    else
+      return 0;
+  }
+}
+```
+`medusa` deploys your contract containing optimization tests and generates a sequence of calls to execute against all publicly accessible methods. After each function call, it calls upon your otpimization tests to identify whether the return value of those tests are greater than the currently stored values.
+
+### Testing in optimization-mode
+To begin a fuzzing campaign in optimization-mode, you can run `medusa fuzz --optimization-mode` or `medusa fuzz --config [config_path] --optimization-mode`.
+> **Note**: Learn more about running `medusa` with its CLI [here](./Command-Line-Interface.md).
+
+Invoking this fuzzing campaign, `medusa` will:
+- Compile the given targets
+- Start the configured number of worker threads, each with their own local Ethereum test chain.
+- Deploy all contracts to each worker's test chain.
+- Begin to generate and send call sequences to update contract state.
+- Check to see if the return value of the optimization test is greater than the cached value.
+    - If the value is greater, update the cached value.
+
+Once the test limit or timeout for the fuzzing campaign has been reached, `medusa` will halt and report the call sequence that maximized the return value of the function:
+```
+Fuzzer stopped, test results follow below ...
+[PASSED] Optimization Test: TestContract.optimize_opt_linear()
+Optimization test "TestContract.optimize_opt_linear()" resulted in the maximum value: 4241 with the following sequence:
+1) TestContract.set(-4241) (block=2, time=3, gas=12500000, gasprice=1, value=0, sender=0x0000000000000000000000000000000000010000)
+```
+
+## Testing with multiple modes
+Note that we can run `medusa` with one, many, or no modes enabled. Running `medusa fuzz --assertion-mode --optimization-mode` will run all three modes at the same time, since property-mode is enabled by default. If a project configuration file is used, any combination of the three modes can be toggled. In fact, all three modes can be disabled and `medusa` will still run. Please review the [Project Configuration](./Project-Configuration.md) wiki page and the [Project Configuration Example](/Example-Project-Configuration-File.md) for more information.
+
+```solidity
+contract TestContract {
+    int256 input;
+
+    function set(int256 _input) public {
+        input = _input;
+    }
+
     function failing_assert_method(uint value) public {
         // ASSERTION: We always fail when you call this function.
         assert(false);
@@ -98,14 +148,23 @@ contract TestContract {
         // ASSERTION: fail immediately.
         return false;
     }
+
+    function optimize_opt_linear() public view returns (int256) {
+        if (input > -4242)
+        return -input;
+        else
+          return 0;
+  }
 }
 ```
 
-Invoking a fuzzing campaign with `medusa fuzz --assertion-mode` (note both modes are enabled), `medusa` will:
+Invoking a fuzzing campaign with `medusa fuzz --assertion-mode --optimization-mode` (note all three modes are enabled), `medusa` will:
 - Compile the given targets
 - Start the configured number of worker threads, each with their own local Ethereum test chain.
-- Deploy all contracts which contain no constructor arguments to each worker's test chain.
+- Deploy all contracts to each worker's test chain.
 - Begin to generate and send call sequences to update contract state.
 - Check to see:
     - If property tests all succeed after each call executed.
-    - If there any failing assertions after each call executed.
+    - If a panic (which was enabled in the project configuration) has been triggered after each call.
+    - Whether the return value of the optimization test is greater than the cached value.
+        - Update the cached value if it is greater.
