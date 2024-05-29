@@ -149,7 +149,7 @@ The fuzzing configuration defines the parameters for the fuzzing campaign:
                             - **Default**: `false`
                         - `failOnCallUninitializedVariable`
                             - **Type**: Boolean
-                            - **Description**: Calling an unitialized variable should be treated as a failing case
+                            - **Description**: Calling an uninitialized variable should be treated as a failing case
                             - **Default**: `false`
         - `propertyTesting`
             - **Type**: Struct
